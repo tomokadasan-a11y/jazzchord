@@ -37,6 +37,8 @@
         <div><strong id="weakCount">0</strong><span>苦手</span></div>
       </div>
 
+      <button id="directoryBtn" class="directoryLaunch card"><span>⌕</span><b>コード一覧・逆引き</b><small>構成音とアボイドノートを確認</small><strong>›</strong></button>
+
       <h3>練習モード</h3>
       <div class="modeGrid">
         <button class="mode card" data-mode="third"><span>3rd</span><b>3度を当てる</b><small>Cm7 → E♭</small></button>
@@ -46,6 +48,18 @@
         <button class="mode card accent" data-mode="avoid"><span>AVOID</span><b>アボイドノート</b><small>コード＋スケールから判断</small></button>
         <button class="mode card" data-mode="weak"><span>RETRY</span><b>苦手だけ</b><small>間違いが多い問題を復習</small></button>
       </div>
+    </section>
+
+    <section id="directoryView" class="view">
+      <div class="quizHead"><button id="directoryBackBtn" class="textBtn">‹ ホームへ戻る</button><div>コード一覧・逆引き</div><span></span></div>
+      <section class="directoryIntro card"><h2>コードの中身を確認</h2><p>キーとコードタイプを選ぶと、構成音・スケール・アボイドノートを一覧できます。</p></section>
+      <div class="directoryFilters">
+        <label>キー<select id="directoryKey"><option value="all">すべてのキー</option></select></label>
+        <label>コードタイプ<select id="directoryChord"><option value="all">すべて</option><option value="maj7">maj7</option><option value="m7">m7（Dorian / Aeolian）</option><option value="dom7">7</option><option value="halfdim">m7♭5</option></select></label>
+        <label>アボイド判定<select id="directoryRule"><option value="practical">実用ベーシック</option><option value="strict">Nettles/Graf系</option></select></label>
+      </div>
+      <p id="directoryCount" class="directoryCount"></p><div id="directoryList" class="directoryList"></div>
+      <p class="note directoryFootnote">※ アボイドノートは「絶対に弾いてはいけない音」ではなく、長く伸ばしたり強く着地したりすると響きを濁しやすい音の目安です。判定には流派や文脈による違いがあります。</p>
     </section>
 
     <section id="quizView" class="view">

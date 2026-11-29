@@ -115,6 +115,32 @@ function scaleIntervals(name){
     Aeolian:[0,2,3,5,7,8,10]
   }[name] || [0,2,4,5,7,9,11];
 }
+function renderDirectory(){
+  if(!els.directoryList) return;
+  const keyFilter=els.directoryKey.value, chordFilter=els.directoryChord.value;
+  const ruleSet=AVOID[settings.avoidRule], selectedRoots=keyFilter==="all"?ROOTS:ROOTS.filter(r=>r.name===keyFilter);
+  const selectedChords=Object.keys(CHORDS).filter(k=>chordFilter==="all"||(chordFilter==="m7"?(k==="m7"||k==="aeolian"):k===chordFilter));
+  const cards=[];
+  selectedRoots.forEach(root=>selectedChords.forEach(key=>{
+    const chord=CHORDS[key], tones=chord.intervals.map(i=>pcName(root.pc+i,root.name));
+    const avoid=ruleSet[key], avoidNames=avoid.intervals.map(i=>pcName(root.pc+i,root.name));
+    const card=document.createElement("article"); card.className="directoryCard card";
+    const head=document.createElement("div"); head.className="directoryCardHead";
+    const name=document.createElement("h3"); name.textContent=root.name+chord.label;
+    const scale=document.createElement("span"); scale.textContent=chord.scale; head.append(name,scale);
+    const tonesLine=document.createElement("p"); tonesLine.className="directoryTones";
+    tonesLine.textContent="構成音　"+tones.map((n,i)=>["1","3","5","7"][i]+"："+n).join("　／　");
+    const avoidLine=document.createElement("p"); avoidLine.className="directoryAvoid";
+    avoidLine.textContent=avoidNames.length?"アボイド　"+avoidNames.join("・")+"（"+avoid.degree+"）":"アボイド　なし";
+    const scaleLine=document.createElement("p"); scaleLine.className="directoryScale"; scaleLine.textContent="スケール　"+root.name+" "+chord.scale;
+    card.append(head,tonesLine,avoidLine,scaleLine);
+    if(key==="aeolian"){const note=document.createElement("p");note.className="directoryVariant";note.textContent="※ 同じm7表記でも、ここではAeolianとして区別しています。";card.append(note)}
+    cards.push(card);
+  }));
+  els.directoryList.replaceChildren(...cards); els.directoryCount.textContent=cards.length+"件のコードを表示中";
+}
+function openDirectory(){els.homeView.classList.remove("active");els.quizView.classList.remove("active");els.directoryView.classList.add("active");els.directoryRule.value=settings.avoidRule;renderDirectory()}
+
 function renderStats(){
   els.totalAnswered.textContent=state.answered;
   els.accuracy.textContent=state.answered?`${Math.round(state.correct/state.answered*100)}%`:'—';
@@ -163,5 +189,10 @@ els.settingsBtn.onclick=()=>els.settingsDialog.showModal();
 els.keyRange.value=settings.keyRange; els.chordRange.value=settings.chordRange; els.avoidRule.value=settings.avoidRule;
 ['keyRange','chordRange','avoidRule'].forEach(id=>els[id].onchange=e=>{settings[id]=e.target.value;save()});
 els.resetBtn.onclick=()=>{if(confirm('学習記録をリセットしますか？')){state={answered:0,correct:0,weak:{}};save();renderStats()}};
+els.directoryBtn.onclick=openDirectory;
+els.directoryBackBtn.onclick=()=>{els.directoryView.classList.remove("active");els.homeView.classList.add("active")};
+ROOTS.forEach(r=>{const o=document.createElement("option");o.value=r.name;o.textContent=r.name;els.directoryKey.appendChild(o)});
+els.directoryKey.onchange=renderDirectory; els.directoryChord.onchange=renderDirectory;
+els.directoryRule.onchange=e=>{settings.avoidRule=e.target.value;els.avoidRule.value=settings.avoidRule;save();renderDirectory()};
 renderStats();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'))}
