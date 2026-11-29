@@ -1,4 +1,3 @@
-
 const NOTE_NAMES_SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const ROOTS = [
   {name:'C', pc:0},{name:'D♭',pc:1},{name:'D',pc:2},{name:'E♭',pc:3},
@@ -11,7 +10,8 @@ const CHORDS = {
   maj7: {label:'maj7', intervals:[0,4,7,11], degrees:{third:4,fifth:7,seventh:11}, scale:'Ionian'},
   m7:   {label:'m7', intervals:[0,3,7,10], degrees:{third:3,fifth:7,seventh:10}, scale:'Dorian'},
   dom7: {label:'7', intervals:[0,4,7,10], degrees:{third:4,fifth:7,seventh:10}, scale:'Mixolydian'},
-  halfdim:{label:'m7♭5', intervals:[0,3,6,10], degrees:{third:3,fifth:6,seventh:10}, scale:'Locrian'},
+  halfdim:{label:'m7♭5 (half dim)', intervals:[0,3,6,10], degrees:{third:3,fifth:6,seventh:10}, degreeLabels:['1','♭3','♭5','♭7'], scale:'Locrian'},
+  dim7:{label:'dim7', intervals:[0,3,6,9], degrees:{third:3,fifth:6,seventh:9}, degreeLabels:['1','♭3','♭5','𝄫7'], scale:'Whole-Half Diminished'},
   aeolian:{label:'m7', intervals:[0,3,7,10], degrees:{third:3,fifth:7,seventh:10}, scale:'Aeolian'}
 };
 
@@ -24,6 +24,7 @@ const AVOID = {
     m7:{scale:'Dorian', intervals:[], degree:'なし'},
     dom7:{scale:'Mixolydian', intervals:[5], degree:'11'},
     halfdim:{scale:'Locrian', intervals:[1], degree:'♭9'},
+    dim7:{scale:'Whole-Half Diminished', intervals:[], degree:'なし（文脈依存）'},
     aeolian:{scale:'Aeolian', intervals:[8], degree:'♭13'}
   },
   strict: {
@@ -31,6 +32,7 @@ const AVOID = {
     m7:{scale:'Dorian', intervals:[9], degree:'13'},
     dom7:{scale:'Mixolydian', intervals:[5], degree:'11'},
     halfdim:{scale:'Locrian', intervals:[1], degree:'♭9'},
+    dim7:{scale:'Whole-Half Diminished', intervals:[], degree:'なし（文脈依存）'},
     aeolian:{scale:'Aeolian', intervals:[8], degree:'♭13'}
   }
 };
@@ -52,7 +54,7 @@ function pcName(pc, rootName=''){
 function sample(a){return a[Math.floor(Math.random()*a.length)]}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function chordKeys(){
-  return settings.chordRange==='diatonic' ? ['maj7','m7','dom7','halfdim','aeolian'] : ['maj7','m7','dom7','halfdim'];
+  return settings.chordRange==='diatonic' ? ['maj7','m7','dom7','halfdim','dim7','aeolian'] : ['maj7','m7','dom7','halfdim','dim7'];
 }
 function roots(){ return settings.keyRange==='easy' ? EASY_ROOTS : ROOTS; }
 function qid(mode,root,key,extra=''){return `${mode}:${root.name}:${key}:${extra}`}
@@ -74,7 +76,7 @@ function buildQuestion(mode,root,key){
   const c=CHORDS[key]||CHORDS.maj7;
   const chord=`${root.name}${c.label}`;
   if(['third','fifth','seventh'].includes(mode)){
-    const degreeLabel={third:'3度',fifth:'5度',seventh:'7度'}[mode];
+    const degreeLabel=mode==='seventh' && key==='dim7' ? '𝄫7度' : {third:'3度',fifth:'5度',seventh:'7度'}[mode];
     const pc=(root.pc+c.degrees[mode])%12, correct=pcName(pc,root.name);
     return {id:qid(mode,root,key), mode, chord, prompt:`${chord} の${degreeLabel}は？`, kicker:'コード構成音', correct,
       options:makeOptions(correct,root), explanation:`${chord} の${degreeLabel}は ${correct}。構成音は ${c.intervals.map(i=>pcName(root.pc+i,root.name)).join('・')}。`};
@@ -95,7 +97,7 @@ function buildQuestion(mode,root,key){
       return {id:qid(mode,root,key,settings.avoidRule), mode, chord,
         prompt:`${chord}（${rule.scale}）のアボイドノートは？`, kicker:'アボイドノート', scale:`使用スケール：${root.name} ${rule.scale}`,
         correct, options:shuffle(['なし',...shuffle(scalePcs.filter(n=>!c.intervals.map(i=>pcName(root.pc+i,root.name)).includes(n))).slice(0,3)]),
-        explanation:`この設定では ${root.name} ${rule.scale} に「厳密なアボイドなし」として出題しています。経過音・ターゲット音の扱いは文脈で変わります。`};
+        explanation:`この設定では ${root.name} ${rule.scale} に固定のアボイドノートを設けず、文脈によって判断します。経過音・ターゲット音の扱いもフレーズや和声進行によって変わります。`};
     }
     const correct=pcName(root.pc+rule.intervals[0],root.name);
     const scalePcs=scaleIntervals(rule.scale).map(i=>pcName(root.pc+i,root.name));
@@ -112,7 +114,8 @@ function scaleIntervals(name){
     Dorian:[0,2,3,5,7,9,10],
     Mixolydian:[0,2,4,5,7,9,10],
     Locrian:[0,1,3,5,6,8,10],
-    Aeolian:[0,2,3,5,7,8,10]
+    Aeolian:[0,2,3,5,7,8,10],
+    'Whole-Half Diminished':[0,2,3,5,6,8,9,11]
   }[name] || [0,2,4,5,7,9,11];
 }
 function renderDirectory(){
@@ -129,12 +132,13 @@ function renderDirectory(){
     const name=document.createElement("h3"); name.textContent=root.name+chord.label;
     const scale=document.createElement("span"); scale.textContent=chord.scale; head.append(name,scale);
     const tonesLine=document.createElement("p"); tonesLine.className="directoryTones";
-    tonesLine.textContent="構成音　"+tones.map((n,i)=>["1","3","5","7"][i]+"："+n).join("　／　");
+    tonesLine.textContent="構成音　"+tones.map((n,i)=>(chord.degreeLabels||["1","3","5","7"])[i]+"："+n).join("　／　");
     const avoidLine=document.createElement("p"); avoidLine.className="directoryAvoid";
-    avoidLine.textContent=avoidNames.length?"アボイド　"+avoidNames.join("・")+"（"+avoid.degree+"）":"アボイド　なし";
+    avoidLine.textContent=avoidNames.length?"アボイド　"+avoidNames.join("・")+"（"+avoid.degree+"）":(key==="dim7"?"アボイド　固定せず（文脈依存）":"アボイド　なし");
     const scaleLine=document.createElement("p"); scaleLine.className="directoryScale"; scaleLine.textContent="スケール　"+root.name+" "+chord.scale;
     card.append(head,tonesLine,avoidLine,scaleLine);
     if(key==="aeolian"){const note=document.createElement("p");note.className="directoryVariant";note.textContent="※ 同じm7表記でも、ここではAeolianとして区別しています。";card.append(note)}
+    if(key==="dim7"){const note=document.createElement("p");note.className="directoryVariant";note.textContent="※ dim7は減七和音。7度は𝄫7（短3度を3回積み重ねた音）です。アボイドノートは固定せず、フレーズや解決先との関係で判断します。";card.append(note)}
     cards.push(card);
   }));
   els.directoryList.replaceChildren(...cards); els.directoryCount.textContent=cards.length+"件のコードを表示中";

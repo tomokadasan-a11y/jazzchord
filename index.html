@@ -55,7 +55,7 @@
       <section class="directoryIntro card"><h2>コードの中身を確認</h2><p>キーとコードタイプを選ぶと、構成音・スケール・アボイドノートを一覧できます。</p></section>
       <div class="directoryFilters">
         <label>キー<select id="directoryKey"><option value="all">すべてのキー</option></select></label>
-        <label>コードタイプ<select id="directoryChord"><option value="all">すべて</option><option value="maj7">maj7</option><option value="m7">m7（Dorian / Aeolian）</option><option value="dom7">7</option><option value="halfdim">m7♭5</option></select></label>
+        <label>コードタイプ<select id="directoryChord"><option value="all">すべて</option><option value="maj7">maj7</option><option value="m7">m7（Dorian / Aeolian）</option><option value="dom7">7</option><option value="halfdim">m7♭5 (half dim)</option><option value="dim7">dim7 (diminished)</option></select></label>
         <label>アボイド判定<select id="directoryRule"><option value="practical">実用ベーシック</option><option value="strict">Nettles/Graf系</option></select></label>
       </div>
       <p id="directoryCount" class="directoryCount"></p><div id="directoryList" class="directoryList"></div>
@@ -101,7 +101,7 @@
         <label class="setting">
           <span>コードタイプ</span>
           <select id="chordRange">
-            <option value="basic">maj7 / m7 / 7 / m7♭5</option>
+            <option value="basic">maj7 / m7 / 7 / m7♭5 (half dim) / dim7</option>
             <option value="diatonic">上記＋m7(Aeolian)</option>
           </select>
         </label>

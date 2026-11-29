@@ -1,4 +1,4 @@
-const CACHE = 'jazz-chord-flash-v3';
+const CACHE = 'jazz-chord-flash-v4';
 
 const ASSETS = [
   './',
